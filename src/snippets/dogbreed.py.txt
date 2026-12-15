@@ -1,0 +1,24 @@
+def freeze_backbone(model):
+    """Phase 1 : gèle tout le backbone, entraîne seulement la tête."""
+    for param in model.parameters():
+        param.requires_grad = False
+    for param in model.get_classifier().parameters():
+        param.requires_grad = True
+    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    logger.info(f"  Backbone gelé | Params entraînables : {trainable:,}")
+
+
+def unfreeze_last_block(model, architecture):
+    """Phase 2 : dégèle le dernier bloc du backbone pour fine-tuning."""
+    if "efficientnet" in architecture:
+        for param in model.blocks[-1].parameters():
+            param.requires_grad = True
+    elif "resnet" in architecture:
+        for param in model.layer4.parameters():
+            param.requires_grad = True
+    elif "mobilenet" in architecture:
+        for param in model.blocks[-1].parameters():
+            param.requires_grad = True
+
+    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    logger.info(f"  Params entraînables Phase 2 : {trainable:,}")

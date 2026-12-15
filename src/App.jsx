@@ -1,650 +1,365 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import {
-  profile, projectCats, projects, pipelineSteps, journeySteps, timeline, experiences, awards,
-  skillGroups, about,
-} from './data'
+import { useEffect, useState } from 'react'
+import { profile, projectCats, projects as rawProjects, experiences, education, awards, skillGroups, about } from './data'
 
-const VIEWS = [
-  { id: 'accueil', label: 'Accueil', icon: '⌂' },
-  { id: 'projets', label: 'Projets', icon: '◧' },
-  { id: 'parcours', label: 'Parcours', icon: '↗' },
-  { id: 'competences', label: 'Compétences', icon: '✦' },
-  { id: 'apropos', label: 'À propos', icon: '☺' },
-  { id: 'contact', label: 'Contact', icon: '✉' },
-]
+const byDate = (a, b) => (b.date || '').localeCompare(a.date || '')
+const projects = [...rawProjects].sort(byDate)
 const byId = Object.fromEntries(projects.map((p) => [p.id, p]))
 
-/* ---------------- hooks ---------------- */
+const NAV = [
+  { id: 'projets', label: 'Projets' },
+  { id: 'experience', label: 'Expérience' },
+  { id: 'distinctions', label: 'Distinctions' },
+  { id: 'formation', label: 'Formation' },
+  { id: 'competences', label: 'Compétences' },
+  { id: 'contact', label: 'Contact' },
+]
 
+/* ---------- routing : #/projet/<id> ouvre une page projet ---------- */
 function useRoute() {
   const read = () => {
-    const v = window.location.hash.replace('#/', '').split('?')[0]
-    return VIEWS.some((x) => x.id === v) ? v : 'accueil'
+    const m = window.location.hash.match(/^#\/projet\/([\w-]+)/)
+    return m && byId[m[1]] ? m[1] : null
   }
-  const [view, setView] = useState(read)
+  const [pid, setPid] = useState(read)
   useEffect(() => {
-    const on = () => setView(read())
+    const on = () => {
+      const next = read()
+      setPid(next)
+      if (next) window.scrollTo(0, 0)
+    }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  const go = useCallback((v) => {
-    if (window.location.hash !== `#/${v}`) window.location.hash = `/${v}`
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [])
-  return [view, go]
+  return pid
 }
 
-function useFileExists(url) {
-  const [ok, setOk] = useState(false)
+const projectHref = (id) => `#/projet/${id}`
+
+function goHome(e, target) {
+  e.preventDefault()
+  sessionStorage.setItem('scrollTo', target)
+  window.location.hash = ''
+}
+
+function Header({ onProject }) {
+  const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
-    fetch(url, { method: 'HEAD' })
-      .then((r) => setOk(r.ok && !(r.headers.get('content-type') || '').includes('text/html')))
-      .catch(() => setOk(false))
-  }, [url])
-  return ok
-}
-
-function useCopy() {
-  const [copied, setCopied] = useState('')
-  const copy = async (text) => {
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopied(text)
-      setTimeout(() => setCopied(''), 1600)
-    } catch {
-      /* clipboard unavailable */
-    }
-  }
-  return [copied, copy]
-}
-
-/* ---------------- project visuals ---------------- */
-
-function Visual({ p, big }) {
-  if (p.visual === 'tree')
-    return (
-      <div className={`viz tree ${big ? 'big' : ''}`}>
-        <div className="node dark">Obligation peu liquide</div>
-        <div className="row3"><div className="node">Émetteur</div><div className="node">Séniorité</div><div className="node">Secteur</div></div>
-        <div className="node dashed">Interpolation des courbes</div>
-        <div className="node accent">Z-spread (bps)</div>
-      </div>
-    )
-  if (p.visual === 'pipeline')
-    return (
-      <div className={`viz pipe ${big ? 'big' : ''}`}>
-        {(p.steps || pipelineSteps).map((s, i, all) => (
-          <div key={s} className={`node step ${i === all.length - 1 ? 'dark' : ''}`} style={{ '--i': i }}>
-            <span>{i + 1}</span>{s}
-          </div>
-        ))}
-      </div>
-    )
-  if (p.visual === 'journey')
-    return (
-      <div className={`viz journey ${big ? 'big' : ''}`}>
-        {(p.steps || journeySteps).map((s, i) => (
-          <div key={s} className="jstep" style={{ '--i': i }}>
-            <span>{i + 1}</span>
-            <small>{s}</small>
-          </div>
-        ))}
-      </div>
-    )
-  if (p.visual === 'vitals')
-    return (
-      <div className={`viz vitals ${big ? 'big' : ''}`}>
-        <div className="band">
-          <svg viewBox="0 0 200 46" className="ecg" aria-hidden="true">
-            <polyline points="0,23 40,23 50,23 58,6 66,40 74,23 110,23 120,23 128,6 136,40 144,23 200,23" />
-          </svg>
-          <div className="reads"><div><small>Temp.</small>37,2°</div><div><small>SpO2</small>98%</div><div><small>BPM</small>72</div></div>
-        </div>
-      </div>
-    )
-  return <div className={`viz glyph ${big ? 'big' : ''}`}>{p.glyph}</div>
-}
-
-/* ---------------- navigation ---------------- */
-
-function Nav({ view, go, openSearch }) {
-  const tabsRef = useRef(null)
-  const [pill, setPill] = useState({ left: 0, width: 0 })
-  useLayoutEffect(() => {
-    const measure = () => {
-      const el = tabsRef.current?.querySelector(`[data-id="${view}"]`)
-      if (el) setPill({ left: el.offsetLeft, width: el.offsetWidth })
-    }
-    measure()
-    window.addEventListener('resize', measure)
-    document.fonts?.ready.then(measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [view])
-
+    const on = () => setScrolled(window.scrollY > 8)
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
   return (
-    <>
-      <header className="topbar">
-        <button className="brand" onClick={() => go('accueil')}>
-          <span className="brand-mark">KD</span>
-          <span className="brand-name">Khadidiatou Diome</span>
-        </button>
-        <nav className="tabs" ref={tabsRef}>
-          <span className="pill" style={{ transform: `translateX(${pill.left}px)`, width: pill.width }} />
-          {VIEWS.map((v) => (
-            <button key={v.id} data-id={v.id} className={view === v.id ? 'on' : ''} onClick={() => go(v.id)}>
-              {v.label}
-            </button>
+    <header className={`header ${scrolled ? 'scrolled' : ''}`}>
+      <div className="wrap header-in">
+        <a href="#top" className="logo" onClick={onProject ? (e) => goHome(e, 'top') : undefined}>Khadidiatou Diome</a>
+        <nav className="nav">
+          {NAV.map((n) => (
+            <a key={n.id} href={`#${n.id}`} onClick={onProject ? (e) => goHome(e, n.id) : undefined}>{n.label}</a>
           ))}
         </nav>
-        <button className="search-btn" onClick={openSearch} aria-label="Rechercher">
-          <span>⌕</span> <kbd>⌘K</kbd>
-        </button>
-      </header>
-      <nav className="dock">
-        {VIEWS.map((v) => (
-          <button key={v.id} className={view === v.id ? 'on' : ''} onClick={() => go(v.id)}>
-            <span>{v.icon}</span>
-            <small>{v.label}</small>
-          </button>
-        ))}
-      </nav>
-    </>
+        <a className="btn btn-primary btn-sm header-cv" href={profile.cv} download>CV</a>
+      </div>
+    </header>
   )
 }
 
-/* ---------------- views ---------------- */
-
-function Home({ go, open }) {
-  const [photoOk, setPhotoOk] = useState(true)
-  const hasCv = useFileExists(profile.cv)
-  const feat = projects.filter((p) => p.featured)
-  const [fi, setFi] = useState(0)
-  useEffect(() => {
-    const t = setInterval(() => setFi((i) => (i + 1) % feat.length), 4200)
-    return () => clearInterval(t)
-  }, [feat.length])
-  const cur = feat[fi]
-
+function Hero() {
   return (
-    <div className="bento">
-      <section className="tile t-hero">
-        <span className="eyebrow">{profile.role}</span>
-        <h1>
-          Khadidiatou
-          <br />
-          <span className="stroke">Diome</span>
-        </h1>
-        <p>{profile.intro}</p>
-        <div className="hero-actions">
-          <button className="btn dark" onClick={() => go('projets')}>Explorer mes projets →</button>
-          {profile.github && <a className="btn ghost" href={profile.github} target="_blank" rel="noreferrer">GitHub ↗</a>}
-          {hasCv && <a className="btn ghost" href={profile.cv} download>CV ↓</a>}
-        </div>
-      </section>
+    <section className="hero wrap" id="top">
+      <p className="eyebrow">Data Scientist · Ingénieure IA &amp; Data · Paris</p>
+      <h1>Khadidiatou Diome</h1>
+      <p className="lead">
+        Ingénieure en informatique et télécommunications, en Master 2 Machine Learning à l’Université Paris Cité.
+        Je conçois des solutions data et IA, du besoin métier jusqu’à la mise en production : détection d’anomalies,
+        NLP et agents IA, streaming temps réel, MLOps.
+      </p>
+      <div className="actions">
+        <a className="btn btn-primary" href={profile.cv} download>Télécharger le CV</a>
+        <a className="btn" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
+        <a className="btn" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+        <a className="btn" href={`mailto:${profile.email}`}>E-mail</a>
+      </div>
+      <dl className="facts">
+        <div><dt>3</dt><dd>premiers prix en hackathon</dd></div>
+        <div><dt>18/20</dt><dd>au projet de fin d’études</dd></div>
+        <div><dt>2 ans</dt><dd>d’alternance et d’incubation chez Sonatel et Senelec</dd></div>
+      </dl>
+    </section>
+  )
+}
 
-      <section className="tile t-photo" onClick={() => go('apropos')} role="button" tabIndex={0}>
-        {photoOk
-          ? <img src={profile.photo} alt="Khadidiatou Diome" onError={() => setPhotoOk(false)} />
-          : <div className="mono"><span>K</span><span>D</span></div>}
-        <span className="photo-tag"><i className="flag" /> {profile.location}</span>
-      </section>
-
-      <button className="tile t-stat gold a-s1" onClick={() => go('parcours')}>
-        <strong>3×</strong>
-        <span>premiers prix en hackathon</span>
-        <em>Voir les distinctions →</em>
-      </button>
-      <button className="tile t-stat a-s2" onClick={() => open('aiops')}>
-        <strong>18/20</strong>
-        <span>à la soutenance de mon projet de fin d’études</span>
-        <em>Voir le projet →</em>
-      </button>
-
-      <section className="tile t-feature" onClick={() => open(cur.id)} role="button" tabIndex={0}>
-        <div className="feature-visual" key={cur.id}>
-          <Visual p={cur} />
-        </div>
-        <div className="feature-body">
-          <span className="eyebrow">Projet phare · {fi + 1}/{feat.length}</span>
-          <h3 key={cur.title}>{cur.title}</h3>
-          <p>{cur.short}</p>
-          {cur.award && <span className="award">★ {cur.award}</span>}
-        </div>
-        <div className="dots" onClick={(e) => e.stopPropagation()}>
-          {feat.map((p, i) => (
-            <button key={p.id} className={i === fi ? 'on' : ''} onClick={() => setFi(i)} aria-label={p.title} />
-          ))}
-        </div>
-      </section>
-
-      <section className="tile t-quote">
-        <span className="qmark">“</span>
-        <p>{profile.quote}</p>
-      </section>
-
-      <button className="tile t-skills" onClick={() => go('competences')}>
-        <span className="eyebrow">Compétences</span>
-        <div className="marquee">
-          <div className="track">
-            {[...skillGroups.flatMap((g) => g.items.slice(0, 4)), ...skillGroups.flatMap((g) => g.items.slice(0, 4))].map((s, i) => (
-              <span key={i}>{s}</span>
-            ))}
-          </div>
-        </div>
-        <div className="marquee">
-          <div className="track rev">
-            {[...skillGroups.flatMap((g) => g.items.slice(4, 8)), ...skillGroups.flatMap((g) => g.items.slice(4, 8))].map((s, i) => (
-              <span key={i}>{s}</span>
-            ))}
-          </div>
-        </div>
-        <em>Voir ma boîte à outils →</em>
-      </button>
-
-      <button className="tile t-stat a-s3" onClick={() => go('parcours')}>
-        <strong>~2 ans</strong>
-        <span>d’alternances et d’incubation chez Sonatel et Senelec</span>
-        <em>Voir le parcours →</em>
-      </button>
-
-      <button className="tile t-contact" onClick={() => go('contact')}>
-        <span className="eyebrow">Contact</span>
-        <h3>Travaillons ensemble.</h3>
-        <span className="arrow">→</span>
-      </button>
+function Cover({ p, large }) {
+  const img = p.images?.[0]
+  if (img) {
+    return (
+      <div className={`cover ${large ? 'large' : ''} ${img.fit === 'contain' ? 'contain' : ''}`}>
+        <img src={img.src} alt={img.caption || p.title} loading="lazy" />
+      </div>
+    )
+  }
+  return (
+    <div className={`cover empty ${large ? 'large' : ''}`}>
+      <span>{p.stack.slice(0, 3).join(' · ')}</span>
     </div>
   )
 }
 
-function Projects({ open }) {
-  const [cat, setCat] = useState('Tous')
-  const list = projects.filter((p) => cat === 'Tous' || p.cats.includes(cat))
+function Featured() {
+  const list = projects.filter((p) => p.featured)
   return (
-    <div className="view">
-      <ViewHead eyebrow="Projets" title="Ce que j’ai construit" sub="Cliquez sur un projet pour ouvrir sa fiche complète." />
-      <div className="filters">
+    <div className="cards">
+      {list.map((p) => (
+        <a key={p.id} className="card" href={projectHref(p.id)}>
+          <Cover p={p} />
+          <div className="card-body">
+            <p className="meta">{p.year}{p.award ? ` · ${p.award}` : ''}</p>
+            <h3>{p.title}</h3>
+            <p>{p.short}</p>
+            <span className="more">Voir le projet</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  )
+}
+
+function OtherProjects() {
+  const [cat, setCat] = useState('Tous')
+  const others = projects.filter((p) => !p.featured)
+  const list = others.filter((p) => cat === 'Tous' || p.cats.includes(cat))
+  return (
+    <>
+      <div className="filters" role="tablist">
         {projectCats.map((c) => {
-          const n = c === 'Tous' ? projects.length : projects.filter((p) => p.cats.includes(c)).length
+          const n = c === 'Tous' ? others.length : others.filter((p) => p.cats.includes(c)).length
+          if (!n) return null
           return (
-            <button key={c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>
+            <button key={c} role="tab" aria-selected={cat === c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>
               {c} <span>{n}</span>
             </button>
           )
         })}
       </div>
-      <div className="pgrid" key={cat}>
-        {list.map((p, i) => (
-          <button key={p.id} className={`pcard ${p.featured ? 'feat' : ''}`} style={{ '--d': `${i * 45}ms` }} onClick={() => open(p.id)}>
-            <div className="pcard-visual"><Visual p={p} /></div>
-            <div className="pcard-body">
-              <div className="pcard-top">
-                <span>{p.year}</span>
-                {p.award && <span className="award sm">★ {p.award}</span>}
-                {!p.award && p.repo && <span className="code-tag">{'</>'} Code</span>}
-              </div>
-              <h3>{p.title}</h3>
+      <div className="grid3">
+        {list.map((p) => (
+          <a key={p.id} className="tile" href={projectHref(p.id)}>
+            <Cover p={p} />
+            <div className="tile-body">
+              <p className="meta">{p.year}{p.award ? ` · ${p.award}` : ''}</p>
+              <h4>{p.title}</h4>
               <p>{p.short}</p>
-              <div className="tags">{p.stack.slice(0, 3).map((t) => <span key={t}>{t}</span>)}</div>
             </div>
-          </button>
+          </a>
         ))}
       </div>
-    </div>
+    </>
   )
 }
 
-const TYPE_CLASS = { Prix: 't-prix', Formation: 't-form', 'Expérience': 't-exp', Projet: 't-proj', Engagement: 't-eng' }
-
-function Parcours({ open }) {
-  const [year, setYear] = useState(timeline[0].year)
-  const [type, setType] = useState('Tout')
-  const entry = timeline.find((t) => t.year === year)
-  const types = ['Tout', 'Expérience', 'Formation', 'Prix', 'Projet', 'Engagement']
-  const events = entry.events.filter((e) => type === 'Tout' || e.type === type)
+function Section({ id, title, sub, children }) {
   return (
-    <div className="view">
-      <ViewHead eyebrow="Parcours" title="Année après année" sub="Choisissez une année sur la frise pour voir ce qui s’y est passé." />
-      <div className="years">
-        <div className="years-line" />
-        {timeline.map((t) => (
-          <button key={t.year} className={t.year === year ? 'on' : ''} onClick={() => setYear(t.year)}>
-            <i />
-            <span>{t.year}</span>
-            <small>{t.events.length}</small>
-          </button>
-        ))}
+    <section id={id} className="section wrap">
+      <div className="section-head">
+        <h2>{title}</h2>
+        {sub && <p>{sub}</p>}
       </div>
-      <div className="types">
-        {types.map((t) => (
-          <button key={t} className={`${type === t ? 'on' : ''} ${TYPE_CLASS[t] || ''}`} onClick={() => setType(t)}>{t}</button>
-        ))}
-      </div>
-      <div className="parcours-grid">
-        <div className="events" key={year + type}>
-          {events.length === 0 && <p className="empty">Rien de ce type cette année-là.</p>}
-          {events.map((e, i) => (
-            <div key={e.title} className="event" style={{ '--d': `${i * 60}ms` }}>
-              <span className={`etype ${TYPE_CLASS[e.type]}`}>{e.type}</span>
-              <h3>{e.title}</h3>
-              <p>{e.text}</p>
-              {e.project && <button className="link" onClick={() => open(e.project)}>Voir le projet →</button>}
+      {children}
+    </section>
+  )
+}
+
+function Timeline({ items }) {
+  return (
+    <ol className="timeline">
+      {items.map((x) => (
+        <li key={x.title + x.period}>
+          <span className="tl-period">{x.period}</span>
+          <div>
+            <h4>{x.title}</h4>
+            <p className="tl-org">{x.org}{x.place && `, ${x.place}`}{x.note && <span className="muted"> · {x.note}</span>}</p>
+            {x.points && <ul>{x.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>}
+            {x.project && <a className="inline-link" href={projectHref(x.project)}>Voir le projet</a>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function Home() {
+  useEffect(() => {
+    const id = sessionStorage.getItem('scrollTo')
+    if (id) {
+      sessionStorage.removeItem('scrollTo')
+      document.getElementById(id)?.scrollIntoView()
+    }
+  }, [])
+  return (
+    <main>
+      <Hero />
+
+      <Section id="projets" title="Projets" sub="Du plus récent au plus ancien. Chaque projet a sa page, avec captures, étapes et code.">
+        <Featured />
+        <h3 className="subhead">Autres projets</h3>
+        <OtherProjects />
+      </Section>
+
+      <Section id="experience" title="Expérience">
+        <Timeline items={experiences} />
+      </Section>
+
+      <Section id="distinctions" title="Distinctions">
+        <ol className="timeline">
+          {awards.map((a) => (
+            <li key={a.event}>
+              <span className="tl-period">{a.year}</span>
+              <div>
+                <h4>{a.title}</h4>
+                <p className="tl-org">{a.event}</p>
+                <p className="tl-text">{a.text}</p>
+                {a.project && byId[a.project] && <a className="inline-link" href={projectHref(a.project)}>Voir le projet</a>}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Section>
+
+      <Section id="formation" title="Formation">
+        <Timeline items={education} />
+        <div className="extras">
+          <div>
+            <h4>Certifications</h4>
+            <ul className="plain">{about.certifications.map((c) => <li key={c}>{c}</li>)}</ul>
+          </div>
+          <div>
+            <h4>Langues</h4>
+            <ul className="plain">{about.languages.map((l) => <li key={l.name}>{l.name} <span className="muted">· {l.level}</span></li>)}</ul>
+          </div>
+          <div>
+            <h4>Engagement</h4>
+            <ul className="plain">
+              <li>Déléguée de promotion de 25 étudiants, EPT (2024 à 2026)</li>
+              <li>Présidente de la sous-commission Campus Pédagogique (2023)</li>
+            </ul>
+          </div>
+        </div>
+      </Section>
+
+      <Section id="competences" title="Compétences">
+        <dl className="skills">
+          {skillGroups.map((g) => (
+            <div key={g.title}>
+              <dt>{g.title}</dt>
+              <dd>{g.items.join(', ')}</dd>
             </div>
           ))}
+        </dl>
+      </Section>
+
+      <Section id="contact" title="Contact">
+        <div className="contact">
+          <p>
+            Je recherche un stage de fin d’études de 6 mois en 2027, et je reste ouverte aux opportunités en
+            Data Science, Machine Learning, Data Analyse et Data Engineering. Le plus simple est de m’écrire.
+          </p>
+          <div className="actions">
+            <a className="btn btn-primary" href={`mailto:${profile.email}`}>{profile.email}</a>
+            <a className="btn" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+            <a className="btn" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
+          </div>
         </div>
-        <aside className="side">
-          <div className="panel">
-            <h4>Expérience</h4>
-            {experiences.map((x) => (
-              <button key={x.title} className="side-item" onClick={() => x.project && open(x.project)} disabled={!x.project}>
-                <small>{x.period}</small>
-                <b>{x.title}</b>
-                <span>{x.org}{x.note && <em> · {x.note}</em>}</span>
-              </button>
-            ))}
-          </div>
-          <div className="panel">
-            <h4>Distinctions</h4>
-            {awards.map((a) => (
-              <button key={a.event} className={`side-item ${a.gold ? 'gold' : ''}`} onClick={() => open(a.project)}>
-                <small>{a.year}</small>
-                <b>{a.gold ? '🏆 ' : ''}{a.title}</b>
-                <span>{a.event}</span>
-              </button>
-            ))}
-          </div>
+      </Section>
+    </main>
+  )
+}
+
+function ProjectPage({ id }) {
+  const p = byId[id]
+  const idx = projects.findIndex((x) => x.id === id)
+  const next = projects[(idx + 1) % projects.length]
+  const back = (e) => goHome(e, 'projets')
+  const gallery = p.images?.slice(1) || []
+  return (
+    <main className="wrap project">
+      <a href="#projets" className="back" onClick={back}>Tous les projets</a>
+      <p className="eyebrow">{p.year} · {p.org}</p>
+      <h1>{p.title}</h1>
+      <p className="lead">{p.short}</p>
+      {p.award && <p className="award-line">{p.award}</p>}
+      <div className="actions">
+        {p.repo && <a className="btn btn-primary" href={p.repo} target="_blank" rel="noreferrer">{p.repoLabel || 'Voir le code sur GitHub'}</a>}
+        {p.demo && <a className="btn" href={p.demo} target="_blank" rel="noreferrer">Essayer la démo</a>}
+        {!p.repo && p.confidential && <p className="muted small">{p.confidential}</p>}
+      </div>
+
+      {p.images?.[0] && (
+        <figure className="hero-shot">
+          <img src={p.images[0].src} alt={p.images[0].caption || p.title} />
+          {p.images[0].caption && <figcaption>{p.images[0].caption}</figcaption>}
+        </figure>
+      )}
+
+      <div className="project-grid">
+        <div className="project-main">
+          <h2>Contexte</h2>
+          <p>{p.context}</p>
+          <h2>Ce que j’ai fait</h2>
+          <ol className="steps">{p.built.map((b) => <li key={b}>{b}</li>)}</ol>
+          <h2>Résultat</h2>
+          <p>{p.result}</p>
+        </div>
+        <aside className="project-side">
+          <h4>Technologies</h4>
+          <p>{p.stack.join(', ')}</p>
+          <h4>Période</h4>
+          <p>{p.year}</p>
+          <h4>Cadre</h4>
+          <p>{p.org}</p>
         </aside>
       </div>
-    </div>
-  )
-}
 
-function Skills({ open }) {
-  const [g, setG] = useState(0)
-  const [skill, setSkill] = useState('Python')
-  const related = useMemo(
-    () => projects.filter((p) => p.stack.some((s) => s.toLowerCase() === skill.toLowerCase())),
-    [skill],
-  )
-  const group = skillGroups[g]
-  return (
-    <div className="view">
-      <ViewHead eyebrow="Compétences" title="Ma boîte à outils" sub="Choisissez un domaine, puis cliquez sur une compétence pour voir où je l’ai utilisée." />
-      <div className="skills-layout">
-        <div className="groups">
-          {skillGroups.map((x, i) => (
-            <button key={x.title} className={i === g ? 'on' : ''} onClick={() => setG(i)}>
-              <span className="gicon">{x.icon}</span>
-              <b>{x.title}</b>
-              <small>{x.items.length}</small>
-            </button>
-          ))}
-        </div>
-        <div className="skills-main">
-          <div className="panel chips-panel" key={g}>
-            <h4>{group.title}</h4>
-            <div className="chips">
-              {group.items.map((s, i) => {
-                const n = projects.filter((p) => p.stack.some((t) => t.toLowerCase() === s.toLowerCase())).length
-                return (
-                  <button key={s} className={`chip ${skill === s ? 'on' : ''}`} style={{ '--d': `${i * 30}ms` }} onClick={() => setSkill(s)}>
-                    {s}{n > 0 && <span>{n}</span>}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-          <div className="panel related" key={skill}>
-            <h4>Projets avec <em>{skill}</em></h4>
-            {related.length === 0 ? (
-              <p className="empty">Compétence acquise en formation et en cours : pas encore de projet public à montrer ici.</p>
-            ) : (
-              <div className="related-list">
-                {related.map((p) => (
-                  <button key={p.id} onClick={() => open(p.id)}>
-                    <span className="rglyph"><Visual p={{ ...p, visual: 'glyph', glyph: p.glyph || '★' }} /></span>
-                    <span><b>{p.title}</b><small>{p.org}</small></span>
-                    <i>→</i>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function About({ go }) {
-  const [trait, setTrait] = useState(0)
-  const [step, setStep] = useState(0)
-  return (
-    <div className="view">
-      <ViewHead eyebrow="À propos" title="Qui je suis" />
-      <div className="about-grid">
-        <div className="panel bio">
-          {about.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
-          <button className="btn dark" onClick={() => go('contact')}>Me contacter →</button>
-        </div>
-        <div className="panel traits">
-          <h4>En quelques mots</h4>
-          <div className="trait-list">
-            {about.traits.map((t, i) => (
-              <button key={t.name} className={i === trait ? 'on' : ''} onClick={() => setTrait(i)}>{t.name}</button>
+      {gallery.length > 0 && (
+        <>
+          <h2 className="gallery-title">{p.galleryTitle || 'Captures'}</h2>
+          <div className="gallery">
+            {gallery.map((im) => (
+              <figure key={im.src} className={im.wide ? 'wide' : ''}>
+                <img src={im.src} alt={im.caption || ''} loading="lazy" />
+                {im.caption && <figcaption>{im.caption}</figcaption>}
+              </figure>
             ))}
           </div>
-          <p className="trait-text" key={trait}>{about.traits[trait].text}</p>
-        </div>
-        <div className="panel vision">
-          <h4>Où je vais</h4>
-          <div className="steps">
-            {about.vision.map((v, i) => (
-              <button key={v.label} className={i === step ? 'on' : ''} onClick={() => setStep(i)}>
-                <span>{i + 1}</span>{v.label}
-              </button>
-            ))}
-          </div>
-          <p className="trait-text" key={step}>{about.vision[step].text}</p>
-        </div>
-        <div className="panel langs">
-          <h4>Langues</h4>
-          {about.languages.map((l) => (
-            <div key={l.name} className="lang">
-              <div><b>{l.name}</b><span>{l.level}</span></div>
-              <div className="bar"><i style={{ '--w': `${l.pct}%` }} /></div>
-            </div>
-          ))}
-        </div>
-        <div className="panel certs">
-          <h4>Certifications</h4>
-          {about.certifications.map((c) => <div key={c} className="cert">✓ {c}</div>)}
-          <h4 className="mt">Centres d’intérêt</h4>
-          <div className="chips static">{about.interests.map((x) => <span key={x} className="chip">{x}</span>)}</div>
-        </div>
-      </div>
-    </div>
+        </>
+      )}
+
+      {p.code && (
+        <>
+          <h2 className="gallery-title">Extrait de code</h2>
+          {p.code.note && <p className="code-note">{p.code.note}</p>}
+          <p className="muted small">{p.code.file}</p>
+          <pre className="code"><code>{p.code.snippet}</code></pre>
+        </>
+      )}
+
+      <a className="next" href={projectHref(next.id)}>
+        <span className="muted small">Projet suivant</span>
+        <span>{next.title}</span>
+      </a>
+    </main>
   )
 }
-
-function Contact() {
-  const [copied, copy] = useCopy()
-  const rows = [
-    { label: 'E-mail universitaire', value: profile.email, href: `mailto:${profile.email}` },
-    { label: 'E-mail personnel', value: profile.emailPerso, href: `mailto:${profile.emailPerso}` },
-  ]
-  return (
-    <div className="view">
-      <div className="contact-card">
-        <span className="eyebrow light">Contact</span>
-        <h2>Construisons quelque chose d’utile.</h2>
-        <p>Ouverte aux opportunités en Data Science, Machine Learning, Data Analyse et Data Engineering, dont un stage de fin d’études de 6 mois en 2027. Écrivez-moi, je réponds rapidement.</p>
-        <div className="contact-rows">
-          {rows.map((r) => (
-            <div key={r.label} className="crow">
-              <a href={r.href}><small>{r.label}</small>{r.value}</a>
-              <button onClick={() => copy(r.value)}>{copied === r.value ? 'Copié ✓' : 'Copier'}</button>
-            </div>
-          ))}
-        </div>
-        <div className="contact-actions">
-          <a className="btn light" href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
-          {profile.github && <a className="btn outline" href={profile.github} target="_blank" rel="noreferrer">GitHub ↗</a>}
-          <a className="btn outline" href={`mailto:${profile.email}`}>Écrire un e-mail</a>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function ViewHead({ eyebrow, title, sub }) {
-  return (
-    <div className="view-head">
-      <span className="eyebrow">{eyebrow}</span>
-      <h2>{title}</h2>
-      {sub && <p>{sub}</p>}
-    </div>
-  )
-}
-
-/* ---------------- drawer & search ---------------- */
-
-function Drawer({ id, setId }) {
-  const order = projects.map((p) => p.id)
-  const idx = order.indexOf(id)
-  const p = byId[id]
-  const prev = () => setId(order[(idx - 1 + order.length) % order.length])
-  const next = () => setId(order[(idx + 1) % order.length])
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'Escape') setId(null)
-      if (e.key === 'ArrowRight') next()
-      if (e.key === 'ArrowLeft') prev()
-    }
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  })
-  return (
-    <div className="drawer-back" onClick={() => setId(null)}>
-      <aside className="drawer" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-        <div className="drawer-top">
-          <button onClick={() => setId(null)} aria-label="Fermer">✕</button>
-          <span>{idx + 1} / {order.length}</span>
-          <div>
-            <button onClick={prev} aria-label="Précédent">←</button>
-            <button onClick={next} aria-label="Suivant">→</button>
-          </div>
-        </div>
-        <div className="drawer-content" key={id}>
-          <div className="drawer-visual"><Visual p={p} big /></div>
-          <span className="eyebrow">{p.year} · {p.cats.join(' · ')}</span>
-          <h2>{p.title}</h2>
-          <p className="org">{p.org}</p>
-          {p.award && <span className="award">★ {p.award}</span>}
-          {(p.repo || p.demo) && (
-            <div className="plinks">
-              {p.repo && <a className="btn dark sm" href={p.repo} target="_blank" rel="noreferrer">{p.repoLabel || 'Voir le code'} ↗</a>}
-              {p.demo && <a className="btn ghost sm" href={p.demo} target="_blank" rel="noreferrer">Essayer la démo ↗</a>}
-            </div>
-          )}
-          {p.confidential && <p className="conf">🔒 {p.confidential}</p>}
-          <h4>Le contexte</h4>
-          <p>{p.context}</p>
-          <h4>Ce que j’ai construit</h4>
-          <ul>{p.built.map((b) => <li key={b}>{b}</li>)}</ul>
-          <h4>Le résultat</h4>
-          <p>{p.result}</p>
-          <h4>Technologies</h4>
-          <div className="tags">{p.stack.map((t) => <span key={t}>{t}</span>)}</div>
-        </div>
-      </aside>
-    </div>
-  )
-}
-
-function Search({ close, go, open }) {
-  const [q, setQ] = useState('')
-  const [sel, setSel] = useState(0)
-  const items = useMemo(() => {
-    const all = [
-      ...VIEWS.map((v) => ({ kind: 'Page', label: v.label, run: () => go(v.id) })),
-      ...projects.map((p) => ({ kind: 'Projet', label: p.title, sub: p.short, run: () => open(p.id) })),
-      ...skillGroups.flatMap((g) => g.items.map((s) => ({ kind: 'Compétence', label: s, sub: g.title, run: () => go('competences') }))),
-      ...timeline.flatMap((t) => t.events.map((e) => ({ kind: t.year, label: e.title, sub: e.text, run: () => (e.project ? open(e.project) : go('parcours')) }))),
-    ]
-    const n = q.trim().toLowerCase()
-    return (n ? all.filter((x) => `${x.label} ${x.sub || ''} ${x.kind}`.toLowerCase().includes(n)) : all.slice(0, 10)).slice(0, 12)
-  }, [q, go, open])
-  const run = (x) => {
-    close()
-    x.run()
-  }
-  return (
-    <div className="search-back" onClick={close}>
-      <div className="search" onClick={(e) => e.stopPropagation()}>
-        <input
-          autoFocus
-          placeholder="Rechercher un projet, une compétence, une année…"
-          value={q}
-          onChange={(e) => { setQ(e.target.value); setSel(0) }}
-          onKeyDown={(e) => {
-            if (e.key === 'ArrowDown') { e.preventDefault(); setSel((s) => Math.min(s + 1, items.length - 1)) }
-            if (e.key === 'ArrowUp') { e.preventDefault(); setSel((s) => Math.max(s - 1, 0)) }
-            if (e.key === 'Enter' && items[sel]) run(items[sel])
-            if (e.key === 'Escape') close()
-          }}
-        />
-        <div className="results">
-          {items.length === 0 && <p className="empty">Aucun résultat.</p>}
-          {items.map((x, i) => (
-            <button key={x.kind + x.label + i} className={i === sel ? 'on' : ''} onMouseEnter={() => setSel(i)} onClick={() => run(x)}>
-              <span className="rk">{x.kind}</span>
-              <span className="rl"><b>{x.label}</b>{x.sub && <small>{x.sub}</small>}</span>
-            </button>
-          ))}
-        </div>
-        <div className="search-foot">↑↓ pour naviguer · Entrée pour ouvrir · Échap pour fermer</div>
-      </div>
-    </div>
-  )
-}
-
-/* ---------------- app ---------------- */
 
 export default function App() {
-  const [view, go] = useRoute()
-  const [pid, setPid] = useState(null)
-  const [search, setSearch] = useState(false)
-  const open = useCallback((id) => setPid(id), [])
-
-  useEffect(() => {
-    const onKey = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        setSearch((s) => !s)
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
-
-  const View = { accueil: Home, projets: Projects, parcours: Parcours, competences: Skills, apropos: About, contact: Contact }[view]
-
+  const pid = useRoute()
   return (
-    <div className="app">
-      <Nav view={view} go={go} openSearch={() => setSearch(true)} />
-      <main className="main" key={view}>
-        <View go={go} open={open} />
-      </main>
-      <footer className="foot">
-        <span><i className="flag" /> © {new Date().getFullYear()} Khadidiatou Diome</span>
-        <span>Data Science · Machine Learning · IA</span>
+    <>
+      <Header onProject={!!pid} />
+      {pid ? <ProjectPage id={pid} /> : <Home />}
+      <footer className="footer wrap">
+        <span>Khadidiatou Diome</span>
+        <span>Paris</span>
       </footer>
-      {pid && <Drawer id={pid} setId={setPid} />}
-      {search && <Search close={() => setSearch(false)} go={go} open={open} />}
-    </div>
+    </>
   )
 }

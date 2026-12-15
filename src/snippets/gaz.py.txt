@@ -1,0 +1,31 @@
+def get(self, request, capteur):
+    try:
+        # Récupérer les paramètres optionnels pour la plage de dates
+        date_start = request.query_params.get('date_start', '-1h')
+        date_end = request.query_params.get('date_end', 'now()')
+
+        # Construire la requête Flux
+        query = f'''
+            from(bucket: "{INFLUXDB_BUCKET}")
+              |> range(start: {date_start}, stop: {date_end})
+              |> filter(fn: (r) => r["_measurement"] == "pipeline_measurements")
+              |> filter(fn: (r) => r["_field"] == "pressure" or r["_field"] == "predicted_pressure")
+              |> filter(fn: (r) => r["section"] == "{capteur}")
+              |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")
+              |> sort(columns: ["_time"], desc: true)
+        '''
+
+        # Exécuter la requête
+        query_api = client.query_api()
+        tables = query_api.query(query)
+
+        # Traiter les résultats
+        results = []
+        for table in tables:
+            for record in table.records:
+                results.append({
+                    "time": record.get_time(),
+                    "section": record.values.get("section"),
+                    "pressure": record.values.get("pressure"),
+                    "predicted_pressure": record.values.get("predicted_pressure"),
+                })

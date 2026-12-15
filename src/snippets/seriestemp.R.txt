@@ -1,0 +1,16 @@
+# --- candidats et précision sur le test ---
+cands <- make_candidates(train, h, use_lambda, seasonal)
+fcs <- lapply(cands, safe_fc, y = train, h = h)
+fcs <- fcs[!sapply(fcs, is.null)]
+acc <- t(sapply(fcs, function(f) accuracy(f, test)["Test set", c("RMSE", "MAE", "MAPE", "MASE")]))
+
+# --- validation croisée temporelle : origines successives ---
+init <- switch(nm, wmurders = 20, austa = 15, goog200 = 120, n - h - 48)
+cv_err <- lapply(setNames(names(fcs), names(fcs)), function(k)
+  tryCatch(tsCV(y, function(x, h) cands[[k]](x, h), h = h, initial = init), error = function(e) NULL))
+cv <- sapply(cv_err, function(e) if (is.null(e)) NA else sqrt(mean(e^2, na.rm = TRUE)))
+
+# --- choix : plus petite somme du rang sur le test et du rang en validation croisée ---
+acc_df$rang_test <- rank(acc_df$RMSE); acc_df$rang_cv <- rank(acc_df$`RMSE CV`, na.last = "keep")
+acc_df$score <- acc_df$rang_test + acc_df$rang_cv
+best <- acc_df$Modele[which.min(acc_df$score)]

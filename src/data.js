@@ -1,5 +1,12 @@
 // Tout le contenu du portfolio est ici : modifiez ce fichier pour mettre à jour le site.
 
+import triplegan from './snippets/triplegan.py.txt?raw'
+import dogbreed from './snippets/dogbreed.py.txt?raw'
+import gaz from './snippets/gaz.py.txt?raw'
+import fagaaru from './snippets/fagaaru.ts.txt?raw'
+import seriestemp from './snippets/seriestemp.R.txt?raw'
+import meteo from './snippets/meteo.py.txt?raw'
+
 export const profile = {
   firstName: 'Khadidiatou',
   lastName: 'Diome',
@@ -26,6 +33,7 @@ export const projectCats = ['Tous', 'IA & ML', 'Data temps réel', 'Santé & IoT
 export const projects = [
   {
     id: 'cdc',
+    date: '2026-11',
     featured: true,
     title: 'Pricing obligataire par comparables',
     short: 'Agent IA qui estime le Z-spread d’obligations peu liquides.',
@@ -47,11 +55,12 @@ export const projects = [
   },
   {
     id: 'aiops',
+    date: '2026-08',
     featured: true,
     title: 'Moteur AIOps temps réel',
     short: 'Détection d’anomalies et analyse de cause racine sur les flux télécoms.',
     cats: ['IA & ML', 'Data temps réel'],
-    year: 'Fév. — Août 2026',
+    year: 'Fév. à août 2026',
     org: 'Sonatel · projet de fin d’études · Dakar',
     award: 'Soutenance 18/20',
     context:
@@ -69,11 +78,12 @@ export const projects = [
   },
   {
     id: 'senelec',
+    date: '2026-08',
     featured: true,
     title: 'IA pour la relation client',
     short: 'Agent Facebook, chatbot, app mobile et dashboard NLP.',
     cats: ['IA & ML', 'Web & Mobile'],
-    year: 'Juil. 2025 — Août 2026',
+    year: 'Juil. 2025 à août 2026',
     org: 'Senelec · hackathon puis contrat d’incubation · Dakar',
     award: '1er Prix Hackathon Senelec',
     context:
@@ -92,11 +102,12 @@ export const projects = [
   },
   {
     id: 'fagaaru',
+    date: '2025-12',
     featured: true,
     title: 'Fagaaru Vital',
     short: 'Bracelet connecté de télésanté pour les zones rurales.',
     cats: ['Santé & IoT', 'IA & ML'],
-    year: '2025 — en cours',
+    year: 'Depuis 2025',
     org: 'Projet personnel · concours POESAM (Orange)',
     award: 'MVP fonctionnel',
     context: 'Le suivi médical est difficile dans les zones rurales du Sénégal, loin des structures de santé.',
@@ -113,6 +124,7 @@ export const projects = [
   },
   {
     id: 'triplegan',
+    date: '2026-12',
     featured: true,
     title: 'MNIST avec 100 labels : Triple-GAN',
     short: 'Apprentissage semi-supervisé : 97,55 % de précision avec 100 images étiquetées.',
@@ -136,11 +148,12 @@ export const projects = [
   },
   {
     id: 'dogbreed',
+    date: '2026-06',
     featured: true,
     title: 'Dog Breed Detection, MLOps de bout en bout',
     short: 'Reconnaître la race d’un chien, avec toute la chaîne MLOps autour du modèle.',
     cats: ['IA & ML'],
-    year: 'Avr. — Juin 2026',
+    year: 'Avr. à juin 2026',
     org: 'Projet MLOps · en binôme',
     context: 'Aider des bénévoles d’une association de protection animale à identifier la race d’un chien à partir d’une photo, avec un modèle suivi, reproductible et déployé.',
     built: [
@@ -158,6 +171,7 @@ export const projects = [
   },
   {
     id: 'gaz',
+    date: '2024-12',
     title: 'Détection de fuites de gaz',
     short: 'Localiser en temps réel les fuites sur les pipelines.',
     cats: ['IA & ML', 'Data temps réel', 'Santé & IoT'],
@@ -166,11 +180,13 @@ export const projects = [
     award: '1er Prix & solution IA innovante',
     context: 'Les fuites sur les pipelines de gaz causent des pertes importantes, et leur détection est souvent manuelle et lente.',
     built: [
-      'La collecte des pressions des capteurs en temps réel (MQTT, InfluxDB).',
-      'L’analyse des corrélations et la comparaison de modèles : régressions, boosting, réseaux de neurones.',
-      'Une interface de prédiction avec le détail par capteur et une alerte visuelle.',
+      'La collecte en temps réel des pressions mesurées par les capteurs le long du pipeline (MQTT, InfluxDB), complétée par des données simulées.',
+      'L’analyse des données : distribution des pressions et corrélations entre capteurs.',
+      'La comparaison de huit modèles de prédiction de la pression : régression linéaire, Ridge, Lasso, Random Forest, Gradient Boosting, SVR, réseau de neurones et XGBoost.',
+      'Le choix du meilleur modèle pour chaque capteur, avec un R² de 0,92 à 0,99.',
+      'Une API Django et une interface qui comparent pression mesurée et pression prédite, et lèvent une alerte de fuite quand l’écart devient anormal.',
     ],
-    result: 'Premier prix et prix de la solution IA innovante.',
+    result: 'Premier prix et prix de la solution IA innovante, en équipe de cinq (BrainX).',
     stack: ['Python', 'Django', 'Angular', 'InfluxDB', 'MQTT', 'Grafana', 'Docker', 'scikit-learn'],
     visual: 'glyph',
     glyph: '△',
@@ -178,6 +194,7 @@ export const projects = [
   },
   {
     id: 'seriestemp',
+    date: '2026-12',
     title: 'Prévision de séries temporelles',
     short: 'Six séries, un horizon imposé, le meilleur modèle pour chacune.',
     cats: ['IA & ML'],
@@ -198,6 +215,7 @@ export const projects = [
   },
   {
     id: 'metrologie',
+    date: '2026-06',
     title: 'Suivi métrologique industriel',
     short: 'Gestion des instruments de mesure et de leurs étalonnages.',
     cats: ['Web & Mobile', 'Data temps réel'],
@@ -218,6 +236,7 @@ export const projects = [
   },
   {
     id: 'raffinerie',
+    date: '2025-06',
     title: 'Supervision d’une raffinerie',
     short: 'Indicateurs, saisie journalière et alertes pour les équipes d’exploitation.',
     cats: ['Web & Mobile', 'Data temps réel'],
@@ -227,7 +246,7 @@ export const projects = [
     built: [
       'Un tableau de bord des indicateurs clés et des alertes en cas de dépassement de seuil.',
       'Des modules de saisie et de suivi par domaine, avec tableaux et formulaires.',
-      'Quatre rôles (admin, superviseur, opérateur, lecteur) sécurisés jusque dans la base avec la Row-Level Security.',
+      'Quatre rôles (administrateur, superviseur, opérateur, visualiseur) avec des droits par module, et des tables protégées par la Row-Level Security de Supabase.',
     ],
     result: 'Une plateforme complète, du modèle de données à l’interface.',
     stack: ['React', 'TypeScript', 'Supabase', 'PostgreSQL', 'Dashboard'],
@@ -237,6 +256,7 @@ export const projects = [
   },
   {
     id: 'medifinder',
+    date: '2025-05',
     title: 'MediFinder',
     short: 'Trouver ses médicaments dans les pharmacies proches.',
     cats: ['Santé & IoT', 'Web & Mobile'],
@@ -256,10 +276,11 @@ export const projects = [
   },
   {
     id: 'elk',
+    date: '2025-11',
     title: 'Supervision des flux ELK',
     short: 'Alertes et dashboards temps réel sur les pipelines ETL.',
     cats: ['Data temps réel'],
-    year: 'Juil. — Nov. 2025',
+    year: 'Juil. à nov. 2025',
     org: 'Sonatel · alternance Data/IA · Dakar',
     context: 'Suivre de bout en bout la collecte, la transformation et le dépôt des flux de données.',
     built: [
@@ -274,6 +295,7 @@ export const projects = [
   },
   {
     id: 'embeddings',
+    date: '2026-10',
     title: 'Embeddings contextuels',
     short: 'BERT, MiniLM et Instructor comparés sur BBC News.',
     cats: ['IA & ML'],
@@ -292,6 +314,7 @@ export const projects = [
   },
   {
     id: 'mime',
+    date: '2025-09',
     title: 'Monitoring agricole intelligent',
     short: 'Suivi des plantations et alertes d’irrigation.',
     cats: ['Data temps réel', 'Santé & IoT'],
@@ -307,6 +330,7 @@ export const projects = [
   },
   {
     id: 'govathon',
+    date: '2025-08',
     title: 'Télémédecine connectée',
     short: 'Application e-santé reliée au bracelet Fagaaru Vital.',
     cats: ['Santé & IoT', 'Web & Mobile'],
@@ -322,6 +346,7 @@ export const projects = [
   },
   {
     id: 'qrcode',
+    date: '2025-01',
     title: 'Application QR-Code scolaire',
     short: 'Pointage et accès au restaurant par QR-Code.',
     cats: ['Web & Mobile'],
@@ -337,10 +362,11 @@ export const projects = [
   },
   {
     id: 'vitrines',
+    date: '2026-04',
     title: 'Sites vitrines pour plusieurs entreprises',
     short: 'Des sites sur mesure pour des clients de secteurs variés.',
     cats: ['Web & Mobile'],
-    year: '2025 — 2026',
+    year: '2025 à 2026',
     org: 'Réalisations pour des clients',
     context: 'Des petites entreprises qui avaient besoin d’une présence en ligne claire, dans l’agriculture, la mode ou l’ingénierie.',
     built: ['Des sites d’une ou plusieurs pages : présentation, services, produits, contact.', 'Un design responsive, des animations au défilement et un menu mobile.', 'Des formulaires de contact reliés à l’e-mail.'],
@@ -351,6 +377,7 @@ export const projects = [
   },
   {
     id: 'ios',
+    date: '2026-04',
     title: 'Application iOS + Spring Boot',
     short: 'Projet full stack mobile et back-end.',
     cats: ['Web & Mobile'],
@@ -365,6 +392,7 @@ export const projects = [
   },
   {
     id: 'diabete',
+    date: '2023-06',
     title: 'Prédiction du risque de diabète',
     short: 'Modèle de ML sur des données cliniques.',
     cats: ['IA & ML', 'Santé & IoT'],
@@ -379,10 +407,11 @@ export const projects = [
   },
   {
     id: 'meteo',
+    date: '2025-06',
     title: 'Dashboard météo prédictif',
     short: 'Collecte, visualisation et prévision météo.',
     cats: ['Data temps réel', 'IA & ML'],
-    year: 'Projet data',
+    year: '2025',
     org: 'Projet personnel',
     context: 'Suivre la météo de plusieurs villes en temps réel et anticiper la température des heures suivantes.',
     built: ['Une base TimescaleDB (PostgreSQL) qui stocke les mesures : température, humidité, vent, pression.', 'Une API Flask : conditions actuelles, moyennes horaires et journalières, prévisions, supervision.', 'Une prévision de la température par régression sur l’historique récent.', 'Un dashboard React avec graphiques, données brutes et journaux de la collecte.'],
@@ -441,18 +470,51 @@ export const timeline = [
 ]
 
 export const experiences = [
-  { period: 'Fév. — Août 2026', title: 'Alternance Data/IA · AIOps & Streaming', org: 'Sonatel', note: 'PFE · 18/20', project: 'aiops' },
-  { period: 'Nov. 2025 — Août 2026', title: 'Incubation Data/IA & NLP', org: 'Senelec', note: 'Product owner', project: 'senelec' },
-  { period: 'Juil. — Nov. 2025', title: 'Alternance Data/IA · Supervision', org: 'Sonatel', project: 'elk' },
-  { period: 'Août — Déc. 2024', title: 'Alternance · Audit & Cybersécurité', org: 'Sonatel' },
+  {
+    period: 'Fév. 2026 à août 2026', title: 'Alternance Data/IA · AIOps & Streaming Analytics', org: 'Sonatel (Groupe Orange)', place: 'Dakar', note: 'Projet de fin d’études · 18/20', project: 'aiops',
+    points: [
+      'Conception et mise en production d’un moteur d’observabilité temps réel des flux de médiation télécom, adopté par les équipes.',
+      'Module de détection d’anomalies (Isolation Forest, LSTM Autoencoder) et d’analyse de cause racine sur des flux massifs.',
+      'Fiabilisation des pipelines ETL par une supervision proactive, avec un temps de résolution des incidents réduit.',
+    ],
+  },
+  {
+    period: 'Nov. 2025 à août 2026', title: 'Contrat d’incubation · Data/IA & NLP', org: 'Senelec', place: 'Dakar', note: 'Après le 1er prix du hackathon', project: 'senelec',
+    points: [
+      'Chatbot d’assistance client : création de ticket, affectation à un agent de terrain, suivi du feedback.',
+      'Agent IA Facebook qui extrait le lieu, le sentiment et le nom des commentaires et répond automatiquement.',
+      'Application mobile et dashboard d’analyse des retours clients (NLP) corrélés aux KPI.',
+    ],
+  },
+  {
+    period: 'Juil. 2025 à nov. 2025', title: 'Alternance Data/IA · Supervision & Monitoring', org: 'Sonatel (Groupe Orange)', place: 'Dakar', project: 'elk',
+    points: [
+      'Mise en production d’un système de supervision des flux avec la stack ELK (Elasticsearch, Logstash, Kibana).',
+      'Détection automatique des erreurs et des retards, avec alertes et dashboards.',
+    ],
+  },
+  {
+    period: 'Août 2024 à déc. 2024', title: 'Alternance · Audit & Cybersécurité', org: 'Sonatel (Groupe Orange)', place: 'Dakar',
+    points: ['POC DevSecOps sur Sonatype, formation des équipes à Qualys, enrichissement de la base de connaissances en cybersécurité.'],
+  },
+  {
+    period: 'Depuis nov. 2026', title: 'Intervenante en mathématiques', org: 'Complétude', place: 'Paris',
+    points: ['Cours de soutien et accompagnement d’élèves de collège et de lycée.'],
+  },
+]
+
+export const education = [
+  { period: '2026 à 2027', title: 'Master 2 Machine Learning pour la Science des Données', org: 'Université Paris Cité' },
+  { period: '2022 à 2026', title: 'Diplôme d’ingénieur en Informatique et Télécommunications', org: 'École Polytechnique de Thiès, Sénégal', note: 'Mention Très Bien' },
+  { period: '2021', title: 'Baccalauréat scientifique, série S2', org: 'Lycée El Hadj Mamadou Lamine Faye, Diofior', note: 'Mention Bien' },
 ]
 
 export const awards = [
-  { year: '2026', title: '1er Prix Valeur Métier', event: 'Caisse des Dépôts × Mistral AI', project: 'cdc', gold: true },
-  { year: '2025', title: '1er Prix', event: 'Hackathon Senelec', project: 'senelec', gold: true },
-  { year: '2024', title: '1er Prix & IA innovante', event: 'P.A.S. Challenge · SALTIS', project: 'gaz', gold: true },
-  { year: '2025', title: 'Finaliste', event: 'Hackathon MIME · AUF', project: 'mime' },
-  { year: '2025', title: 'Présélectionnée', event: 'Gov’athon', project: 'govathon' },
+  { year: '2026', title: '1er Prix Valeur Métier', event: 'Hackathon Gestion d’Actifs, Caisse des Dépôts × Mistral AI', text: 'Agent IA de pricing d’obligations peu liquides par comparables.', project: 'cdc', gold: true },
+  { year: '2025', title: '1er Prix', event: 'Hackathon Senelec', text: 'Solution IA de relation client : agent sur les réseaux sociaux, chatbot, dashboard.', project: 'senelec', gold: true },
+  { year: '2025', title: 'Finaliste', event: 'Hackathon MIME', text: 'Dashboard d’analyse de données agricoles et alertes d’irrigation.', project: 'mime' },
+  { year: '2025', title: 'Présélectionnée', event: 'Gov’athon', text: 'Solution e-santé IoT et mobile : pré-diagnostic, alertes, géolocalisation des soins.', project: 'govathon' },
+  { year: '2024', title: '1er Prix et Prix de la solution IA innovante', event: 'P.A.S. Challenge', text: 'Détection et localisation de fuites sur les pipelines de gaz.', project: 'gaz', gold: true },
 ]
 
 export const skillGroups = [
@@ -492,3 +554,157 @@ export const about = {
   certifications: ['AWS Certified Cloud Practitioner', 'Certified Cyber Forensics Specialist (CCFS)'],
   interests: ['Football', 'Handball', 'Blog santé mentale'],
 }
+
+// Captures, figures et extraits de code de chaque projet.
+// La première image sert de couverture. fit: 'contain' pour les écrans de téléphone ; wide: pleine largeur dans la galerie.
+
+const img = (id, name, caption, opts = {}) => ({ src: `${import.meta.env.BASE_URL}projets/${id}/${name}.jpg`, caption, ...opts })
+
+const media = {
+  cdc: {
+    galleryTitle: 'Démarche',
+    images: [img('cdc', 'demarche', 'La démarche de l’agent, de la fiche obligation au Z-spread estimé.', { wide: true })],
+  },
+  aiops: {
+    galleryTitle: 'Architecture',
+    images: [img('aiops', 'architecture', 'Architecture générale du moteur, de la capture des changements à l’analyse de cause racine.', { wide: true })],
+  },
+  senelec: {
+    images: [
+      img('senelec', 'cover', 'Maquette mobile présentée au hackathon : connexion, assistant et suivi des réclamations.'),
+      img('senelec', '1-connexion', 'Connexion par numéro de téléphone et code reçu par SMS.'),
+      img('senelec', '2-accueil', 'Accueil : dépôt d’une réclamation en un geste, accès à l’assistant.'),
+      img('senelec', '3-assistant', 'Assistant multilingue (français, wolof, anglais). Dans la maquette, les réponses sont simulées.'),
+      img('senelec', '4-reclamation', 'Formulaire de réclamation : type de problème et description.'),
+      img('senelec', '5-suivi', 'Suivi des réclamations avec priorité et statut (données de démonstration).'),
+    ],
+  },
+  fagaaru: {
+    images: [
+      img('fagaaru', 'cover', 'Application mobile : accueil du patient, signes vitaux transmis par le bracelet, assistant MediBot.'),
+      img('fagaaru', 'm0-index', 'Connexion par numéro de téléphone.'),
+      img('fagaaru', 'm1-accueil', 'Accueil : constantes du jour et alertes sanitaires de la région.'),
+      img('fagaaru', 'm2-signes-vitaux', 'Signes vitaux en direct, analyse des constantes et boutons d’urgence.'),
+      img('fagaaru', 'm3-diagnostic', 'MediBot, assistant de pré-diagnostic en français, anglais et wolof.'),
+      img('fagaaru', 'm5-carnet', 'Carnet médical : allergies, antécédents, historique des consultations.'),
+      img('fagaaru', 'd1-accueil', 'Prototype de dashboard web de surveillance sanitaire : accueil et vue d’ensemble. Les chiffres du dashboard sont des données de démonstration.', { wide: true }),
+      img('fagaaru', 'd2-surveillance', 'Surveillance épidémiologique : carte des cas et alertes actives.', { wide: true }),
+      img('fagaaru', 'd3-analytics', 'Analytics de la population : statistiques par région et signes vitaux sur 30 jours.', { wide: true }),
+      img('fagaaru', 'd4-epidemies', 'Statistiques par maladie et tendances.', { wide: true }),
+      img('fagaaru', 'd5-prevention', 'Gestion des fiches de prévention envoyées aux patients.', { wide: true }),
+    ],
+    code: {
+      file: 'backend/src/analyzer.ts',
+      note: 'Côté serveur, chaque mesure du bracelet est classée en Normal, Attention ou Critique selon des seuils cliniques, avant l’envoi des alertes.',
+      snippet: fagaaru,
+    },
+  },
+  triplegan: {
+    galleryTitle: 'Figures et démo',
+    images: [
+      img('triplegan', 'generes', 'Chiffres produits par le générateur, une ligne par classe demandée.', { fit: 'contain' }),
+      img('triplegan', 'exemples', 'Les images de MNIST : seules 100 d’entre elles (10 par chiffre) ont un label.'),
+      img('triplegan', 'courbes', 'Entraînement : précision du classifieur et pertes adversariales au fil des époques.', { wide: true }),
+      img('triplegan', 'diagnostic', 'Diagnostic du générateur : part de ses chiffres reconnus par le classifieur, 43,6 % avec la version initiale contre 89 % avec la version améliorée.', { wide: true }),
+      img('triplegan', 'demo', 'La démo en ligne sur Hugging Face : dessiner un chiffre pour le faire classer.', { wide: true }),
+    ],
+    code: {
+      file: 'src/triple_gan.py',
+      note: 'Les pertes du discriminateur et du classifieur. Le label prédit étant discret, le classifieur apprend avec un gradient de type REINFORCE.',
+      snippet: triplegan,
+    },
+  },
+  dogbreed: {
+    galleryTitle: 'Interfaces et figures',
+    images: [
+      img('dogbreed', 'streamlit_result1', 'Dashboard Streamlit : on dépose la photo d’un chien et l’API renvoie les races les plus probables.'),
+      img('dogbreed', 'api_swagger_routes', 'API FastAPI : routes de santé, de prédiction et d’explication.'),
+      img('dogbreed', 'api_explain_gradcam', 'Route d’explication : prédictions et carte Grad-CAM des zones regardées par le modèle.'),
+      img('dogbreed', 'training_curves', 'Courbes d’entraînement de ResNet50 : phase 1 tête seule, phase 2 dernier bloc dégelé.', { wide: true }),
+      img('dogbreed', 'compare_architectures', 'Comparaison de ResNet50, EfficientNet-B3 et MobileNetV3.', { wide: true }),
+      img('dogbreed', 'confusion_matrix', 'Matrice de confusion sur le jeu de test.'),
+      img('dogbreed', 'optuna_results', 'Recherche d’hyperparamètres avec Optuna (15 essais).'),
+      img('dogbreed', 'mlflow_all_runs', 'Toutes les expériences suivies dans MLflow.', { wide: true }),
+      img('dogbreed', '11_data_drift_psi', 'Contrôle de la dérive des données par race (PSI).', { wide: true }),
+      img('dogbreed', '01_class_distribution', 'Exploration : répartition des images par race.', { wide: true }),
+      img('dogbreed', 'github_actions_ci', 'Intégration continue avec GitHub Actions : tests et lint à chaque push.'),
+      img('dogbreed', 'render_api_live', 'Déploiement de l’API sur Render.'),
+    ],
+    code: {
+      file: 'src/models/train_model.py',
+      note: 'Le fine-tuning progressif : on entraîne d’abord la tête seule, puis on dégèle le dernier bloc du réseau avec un taux d’apprentissage réduit.',
+      snippet: dogbreed,
+    },
+  },
+  gaz: {
+    galleryTitle: 'Étapes en images',
+    images: [
+      img('gaz', 'slide-11', 'L’interface de détection : pression mesurée, pression prédite et alerte de fuite.', { wide: true }),
+      img('gaz', 'slide-07', 'Étape 1 : analyse des données, corrélations entre capteurs et distribution des pressions.', { wide: true }),
+      img('gaz', 'slide-08', 'Étape 2 : choix du modèle et R² obtenu pour chaque capteur.', { wide: true }),
+      img('gaz', 'slide-09', 'Étape 3 : données réelles et données simulées.', { wide: true }),
+      img('gaz', 'slide-10', 'Étape 4 : le détail d’un capteur, avec l’écart de pression et l’avertissement de fuite.', { wide: true }),
+      img('gaz', 'slide-12', 'Le tracé du pipeline et l’emplacement des capteurs.', { wide: true }),
+    ],
+    code: {
+      file: 'MyAPI/views.py',
+      note: 'L’API Django lit dans InfluxDB, pour un capteur donné, la pression mesurée et la pression prédite par le modèle.',
+      snippet: gaz,
+    },
+  },
+  seriestemp: {
+    galleryTitle: 'Figures',
+    images: [
+      img('seriestemp', 'elecequip_07_prevision', 'Prévision finale de la production d’équipements électriques, avec ses intervalles.', { wide: true }),
+      img('seriestemp', 'elecequip_03_stl', 'Décomposition STL : tendance, saisonnalité et reste.'),
+      img('seriestemp', 'elecequip_08_cv', 'Validation croisée temporelle : erreur des modèles selon la date d’origine.'),
+      img('seriestemp', 'debitcards_02_saison', 'Saisonnalité des paiements par carte, une courbe par année.'),
+      img('seriestemp', 'austa_06_residus', 'Contrôle des résidus du modèle retenu : autocorrélation et distribution.'),
+      img('seriestemp', 'qcement_07_prevision', 'Prévision de la production de ciment.'),
+      img('seriestemp', 'wmurders_07_prevision', 'Prévision d’une série annuelle sans saisonnalité.'),
+    ],
+    code: {
+      file: 'TP2/code/01_analyse.R',
+      note: 'Chaque modèle candidat est évalué sur le test puis en validation croisée temporelle ; le modèle retenu est celui qui a le meilleur rang sur les deux.',
+      snippet: seriestemp,
+    },
+  },
+  raffinerie: {
+    images: [
+      img('raffinerie', '7-roles', 'Configuration du système : rôles, seuils d’alerte et sécurité.', { wide: true }),
+      img('raffinerie', '2-traitement-eaux', 'Saisie d’une mesure du traitement des eaux.', { wide: true }),
+      img('raffinerie', '3-qualite', 'Suivi de la qualité des produits.', { wide: true }),
+      img('raffinerie', '4-equipements', 'Gestion des équipements : problèmes, incidents, disponibilité.', { wide: true }),
+      img('raffinerie', '6-arret-technique', 'Travaux d’arrêt technique.', { wide: true }),
+      img('raffinerie', '0-connexion', 'Connexion. Les captures sont faites sans base connectée, les tableaux sont donc vides.', { wide: true }),
+    ],
+  },
+  medifinder: {
+    images: [
+      img('medifinder', 'cover', 'Application mobile : accueil, pharmacies proches et suivi des traitements.'),
+      img('medifinder', '1-accueil', 'Accueil et accès rapide aux fonctions.'),
+      img('medifinder', '2-recherche', 'Recherche de médicaments par catégorie (données de démonstration).'),
+      img('medifinder', '4-pharmacies', 'Pharmacies à proximité sur la carte, ouvertes ou de garde.'),
+      img('medifinder', '5-traitements', 'Suivi des traitements : prises du jour et rappels.'),
+      img('medifinder', '6-assistant', 'Discussion avec un pharmacien.'),
+      img('medifinder', '7-remedes', 'Fiches sur la médecine traditionnelle.'),
+    ],
+  },
+  elk: {
+    galleryTitle: 'Architecture',
+    images: [img('elk', 'architecture', 'De la collecte des journaux aux alertes et dashboards Kibana.', { wide: true })],
+  },
+  meteo: {
+    images: [
+      img('meteo', '1-dashboard', 'Dashboard : supervision de la collecte et conditions actuelles par ville.', { wide: true }),
+      img('meteo', '2-temps-reel', 'Évolution des températures et conditions actuelles (mode démonstration).', { wide: true }),
+    ],
+    code: {
+      file: 'backend/app.py',
+      note: 'La route de prévision : moyenne horaire des 7 derniers jours dans TimescaleDB, puis une régression pour les 4 prochaines heures.',
+      snippet: meteo,
+    },
+  },
+}
+
+for (const p of projects) Object.assign(p, media[p.id] || {})
