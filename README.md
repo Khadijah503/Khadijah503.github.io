@@ -1,14 +1,25 @@
-# Portfolio · Khadidiatou Diome
+# Portfolio de Khadidiatou Diome
 
-Site en ligne : **https://khadijah503.github.io**
+Site en ligne : https://khadijah503.github.io
 
-Portfolio React (Vite), sans autre dépendance que React. Chaque modification poussée sur `main` est publiée automatiquement par GitHub Actions.
+Site React (Vite), publié automatiquement sur GitHub Pages à chaque push sur `main`.
 
-## Modifier le contenu
+## Mettre à jour le contenu
 
-Tout le texte (projets, expériences, prix, compétences…) est dans `src/data.js`. Le CV téléchargeable est `public/CV_Khadidiatou_DIOME.pdf` ; une photo déposée dans `public/photo.jpg` remplace automatiquement le monogramme.
+- **Textes, projets, expériences, distinctions** : `src/data.js`.
+- **Photo** : déposer une image carrée nommée `photo.jpg` dans `public/` (sur GitHub : dossier `public`, « Add file », « Upload files »). Sans photo, les initiales s'affichent.
+- **CV** : remplacer `public/CV_Khadidiatou_DIOME.pdf` et l'aperçu `public/cv-apercu.jpg`.
+- **Captures d'un projet** : `public/projets/<id>/`, puis les déclarer dans `src/data.js`.
 
-## Lancer en local
+## Statistiques et alertes
 
-    npm install
-    npm run dev        # http://localhost:5173
+Dans `src/data.js`, objet `site` :
+- `goatcounter` : nom du compte GoatCounter pour suivre les visites et les téléchargements du CV ;
+- `notifyEndpoint` : adresse d'un formulaire Formspree pour recevoir un e-mail à chaque téléchargement du CV.
+
+## Développement
+
+```
+npm install
+npm run dev
+```

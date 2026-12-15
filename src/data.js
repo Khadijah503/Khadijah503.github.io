@@ -12,10 +12,10 @@ export const profile = {
   lastName: 'Diome',
   role: 'Data Scientist · Ingénieure ML & IA',
   location: 'Paris · Université Paris Cité',
-  // Déposez votre photo dans public/photo.jpg : elle remplace automatiquement le monogramme.
-  photo: '/photo.jpg',
-  // Déposez votre CV dans public/CV_Khadidiatou_DIOME.pdf pour activer le bouton.
-  cv: '/CV_Khadidiatou_DIOME.pdf',
+  // Photo : remplacez le fichier public/photo.jpg (format carré conseillé). Sans photo, les initiales s'affichent.
+  photo: 'photo.jpg',
+  cv: 'CV_Khadidiatou_DIOME.pdf',
+  cvPreview: 'cv-apercu.jpg',
   email: 'khadidiatou.diome@etu.u-paris.fr',
   emailPerso: 'khadidiatou.diome503@gmail.com',
   phone: '+33 7 58 49 88 97',
@@ -23,9 +23,16 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/khadidiatou-diome-146437229',
   github: 'https://github.com/Khadijah503',
   intro:
-    'Ingénieure en Informatique et Télécommunications, en Master 2 Machine Learning. Je conçois des solutions Data et IA qui partent d’un vrai besoin métier et vont jusqu’à la mise en production.',
-  quote:
-    'Ce qui m’anime, c’est de construire des solutions qui partent d’un vrai problème et ont un impact direct, de la détection d’incidents télécoms au suivi médical en zone rurale.',
+    'Je conçois des solutions de données et d’intelligence artificielle, du cadrage métier à la mise en production : détection d’anomalies, NLP, vision par ordinateur et systèmes temps réel.',
+  availability: 'Ouverte aux opportunités en Data Science, Machine Learning et Data Engineering.',
+}
+
+// Statistiques et alertes (désactivées tant que les champs sont vides).
+// goatcounter : le nom choisi à l'inscription sur goatcounter.com (ex. 'khadidiatou').
+// notifyEndpoint : l'adresse d'un formulaire Formspree (https://formspree.io/f/xxxx) pour recevoir un e-mail à chaque téléchargement du CV.
+export const site = {
+  goatcounter: '',
+  notifyEndpoint: '',
 }
 
 export const projectCats = ['Tous', 'IA & ML', 'Data temps réel', 'Santé & IoT', 'Web & Mobile']
@@ -33,6 +40,7 @@ export const projectCats = ['Tous', 'IA & ML', 'Data temps réel', 'Santé & IoT
 export const projects = [
   {
     id: 'cdc',
+    team: 'Équipe SheNexus, 4 personnes',
     date: '2026-11',
     featured: true,
     title: 'Pricing obligataire par comparables',
@@ -51,10 +59,10 @@ export const projects = [
     ],
     result: 'Premier prix Valeur Métier. L’agent documente le choix du panel et les données utilisées, pour une décision traçable.',
     stack: ['Python', 'LLM', 'Agents IA', 'Finance de marché'],
-    visual: 'tree',
   },
   {
     id: 'aiops',
+    team: 'Binôme',
     date: '2026-08',
     featured: true,
     title: 'Moteur AIOps temps réel',
@@ -62,7 +70,6 @@ export const projects = [
     cats: ['IA & ML', 'Data temps réel'],
     year: 'Fév. à août 2026',
     org: 'Sonatel · projet de fin d’études · Dakar',
-    award: 'Soutenance 18/20',
     context:
       'Les flux critiques de la médiation télécom (Orange Money, OCS, GGSN…) étaient supervisés par lots, environ toutes les 15 minutes : les incidents étaient détectés en retard.',
     built: [
@@ -71,9 +78,8 @@ export const projects = [
       'Analyse de cause racine : causalité de Granger et corrélation audit, infrastructure et APM.',
       'Un modèle de données générique, pensé pour survivre à la fin de vie de la plateforme de médiation.',
     ],
-    result: 'Le moteur est en production et utilisé par les équipes. Mémoire soutenu avec la note de 18/20.',
+    result: 'Le moteur est en production et utilisé par les équipes. Le projet a fait l’objet du mémoire de fin d’études.',
     stack: ['Python', 'Kafka', 'Debezium', 'Faust', 'scikit-learn', 'PyTorch', 'Elasticsearch', 'Kibana', 'Docker', 'Détection d’anomalies', 'Séries temporelles', 'AIOps', 'Deep learning'],
-    visual: 'pipeline',
     confidential: 'Code confidentiel (Sonatel) : seule l’architecture est présentée ici.',
   },
   {
@@ -92,11 +98,10 @@ export const projects = [
       'Un agent IA Facebook qui extrait le lieu, le sentiment et le nom des commentaires, puis répond en redirigeant vers l’application.',
       'Un chatbot d’assistance (français, wolof prévu) qui recueille le problème et crée un ticket, affecté à un agent de terrain.',
       'Une application mobile et un dashboard d’analyse des retours clients (NLP, text analytics), corrélés aux KPI internes.',
-      'Le cadrage fonctionnel, la roadmap et l’alignement métier-tech, comme product owner.',
+      'Le cadrage fonctionnel, la feuille de route et l’alignement entre équipes métier et technique.',
     ],
     result: 'Des outils en production, utilisés par les équipes métier.',
     stack: ['NLP', 'LLM', 'Chatbot', 'Agents IA', 'Mobile', 'Power BI', 'React', 'TypeScript'],
-    visual: 'journey',
     repo: 'https://github.com/Khadijah503/senelec-assistant-relation-client',
     repoLabel: 'Maquette du hackathon',
   },
@@ -109,7 +114,6 @@ export const projects = [
     cats: ['Santé & IoT', 'IA & ML'],
     year: 'Depuis 2025',
     org: 'Projet personnel · concours POESAM (Orange)',
-    award: 'MVP fonctionnel',
     context: 'Le suivi médical est difficile dans les zones rurales du Sénégal, loin des structures de santé.',
     built: [
       'Un bracelet low-cost qui mesure la température, la SpO2 et la fréquence cardiaque (capteurs MLX90614 et MAX30102, écran OLED).',
@@ -119,11 +123,11 @@ export const projects = [
     ],
     result: 'Prototype fonctionnel présenté au concours POESAM d’Orange, base de la candidature au Gov’athon 2025.',
     stack: ['IoT', 'Deep learning', 'React Native', 'Expo', 'Flutter', 'Bluetooth', 'TensorFlow', 'Détection d’anomalies', 'Node.js', 'Next.js'],
-    visual: 'vitals',
     repo: 'https://github.com/Khadijah503/fagaaru-vital-telesante',
   },
   {
     id: 'triplegan',
+    team: 'Équipe de 3 personnes',
     date: '2026-12',
     featured: true,
     title: 'MNIST avec 100 labels : Triple-GAN',
@@ -140,14 +144,13 @@ export const projects = [
     ],
     result: '97,55 % ± 0,22 de précision sur 3 graines, contre 83,89 % pour la baseline ; 2,45 % d’erreur avec la version améliorée.',
     stack: ['Python', 'PyTorch', 'Keras', 'GAN', 'Deep learning', 'Apprentissage semi-supervisé', 'Gradio'],
-    visual: 'journey',
     steps: ['100 labels', 'Classifieur C', 'Générateur G', 'Discriminateur D', '97,55 %'],
-    glyph: '◐',
     repo: 'https://github.com/Khadijah503/mnist-triple-gan',
     demo: 'https://huggingface.co/spaces/8sylla/mnist-100-labels-triple-gan',
   },
   {
     id: 'dogbreed',
+    team: 'Binôme',
     date: '2026-06',
     featured: true,
     title: 'Dog Breed Detection, MLOps de bout en bout',
@@ -164,13 +167,12 @@ export const projects = [
     ],
     result: '94,84 % de précision sur le test (25 races), API et dashboard déployés sur Render.',
     stack: ['Python', 'PyTorch', 'Computer Vision', 'MLOps', 'MLflow', 'DVC', 'Optuna', 'FastAPI', 'Streamlit', 'Docker', 'Deep learning'],
-    visual: 'pipeline',
     steps: ['DVC · Stanford Dogs', 'PyTorch · ResNet50', 'MLflow · Optuna', 'FastAPI · Grad-CAM', 'Streamlit · Docker'],
-    glyph: '◎',
     repo: 'https://github.com/Khadijah503/dog-breed-detection-mlops',
   },
   {
     id: 'gaz',
+    team: 'Équipe BrainX, 5 personnes',
     date: '2024-12',
     title: 'Détection de fuites de gaz',
     short: 'Localiser en temps réel les fuites sur les pipelines.',
@@ -188,12 +190,11 @@ export const projects = [
     ],
     result: 'Premier prix et prix de la solution IA innovante, en équipe de cinq (BrainX).',
     stack: ['Python', 'Django', 'Angular', 'InfluxDB', 'MQTT', 'Grafana', 'Docker', 'scikit-learn'],
-    visual: 'glyph',
-    glyph: '△',
     repo: 'https://github.com/Khadijah503/detection-fuites-gaz',
   },
   {
     id: 'seriestemp',
+    team: 'Binôme',
     date: '2026-12',
     title: 'Prévision de séries temporelles',
     short: 'Six séries, un horizon imposé, le meilleur modèle pour chacune.',
@@ -209,8 +210,6 @@ export const projects = [
     ],
     result: 'Un modèle retenu et justifié pour chaque série, avec ses erreurs de prévision.',
     stack: ['R', 'Séries temporelles', 'ARIMA', 'Statistiques'],
-    visual: 'glyph',
-    glyph: '∿',
     repo: 'https://github.com/Khadijah503/series-temporelles-r',
   },
   {
@@ -230,8 +229,6 @@ export const projects = [
     ],
     result: 'Une application livrée au client pour un usage interne.',
     stack: ['Node.js', 'Express', 'SQLite', 'JavaScript', 'Base de données'],
-    visual: 'glyph',
-    glyph: '⊕',
     confidential: 'Code privé : application interne d’un client.',
   },
   {
@@ -250,8 +247,6 @@ export const projects = [
     ],
     result: 'Une plateforme complète, du modèle de données à l’interface.',
     stack: ['React', 'TypeScript', 'Supabase', 'PostgreSQL', 'Dashboard'],
-    visual: 'glyph',
-    glyph: '◬',
     repo: 'https://github.com/Khadijah503/plateforme-suivi-raffinerie',
   },
   {
@@ -270,8 +265,6 @@ export const projects = [
     ],
     result: 'Une application web mobile complète, avec authentification.',
     stack: ['React', 'TypeScript', 'Supabase', 'Mobile'],
-    visual: 'glyph',
-    glyph: '℞',
     repo: 'https://github.com/Khadijah503/medifinder',
   },
   {
@@ -290,8 +283,6 @@ export const projects = [
     ],
     result: 'Un temps de détection et de résolution des incidents réduit.',
     stack: ['Elasticsearch', 'Logstash', 'Kibana', 'ETL', 'Dashboard'],
-    visual: 'glyph',
-    glyph: '◉',
   },
   {
     id: 'embeddings',
@@ -309,8 +300,6 @@ export const projects = [
     ],
     result: 'Une comparaison chiffrée des trois encodeurs.',
     stack: ['PyTorch', 'Hugging Face', 'NLP', 'scikit-learn', 'Deep learning'],
-    visual: 'glyph',
-    glyph: '⌬',
   },
   {
     id: 'mime',
@@ -325,8 +314,6 @@ export const projects = [
     built: ['Un dashboard IoT et IA de suivi des plantations en temps réel.', 'Des alertes automatiques pour l’irrigation et la fertilisation.'],
     result: 'Finaliste du hackathon MIME.',
     stack: ['IoT', 'Dashboard', 'Python'],
-    visual: 'glyph',
-    glyph: '❀',
   },
   {
     id: 'govathon',
@@ -341,8 +328,6 @@ export const projects = [
     built: ['Pré-diagnostic par IA.', 'Alertes en temps réel.', 'Géolocalisation des structures de soins.'],
     result: 'Présélectionnée au Gov’athon.',
     stack: ['Mobile', 'IoT', 'IA'],
-    visual: 'glyph',
-    glyph: '✚',
   },
   {
     id: 'qrcode',
@@ -356,8 +341,6 @@ export const projects = [
     built: ['Pointage des élèves par scan d’un QR-Code.', 'Achat de tickets en ligne, génération de QR-Codes et accès au restaurant par scan.'],
     result: 'Une application mobile reliée à la base de données des élèves.',
     stack: ['Flutter', 'Dart', 'Mobile', 'Base de données'],
-    visual: 'glyph',
-    glyph: '▦',
     repo: 'https://github.com/Khadijah503/smartqr-pointage-scolaire',
   },
   {
@@ -372,8 +355,6 @@ export const projects = [
     built: ['Des sites d’une ou plusieurs pages : présentation, services, produits, contact.', 'Un design responsive, des animations au défilement et un menu mobile.', 'Des formulaires de contact reliés à l’e-mail.'],
     result: 'Des sites livrés aux clients.',
     stack: ['React', 'TypeScript', 'Tailwind CSS', 'HTML', 'CSS', 'JavaScript'],
-    visual: 'glyph',
-    glyph: '⌂',
   },
   {
     id: 'ios',
@@ -387,8 +368,6 @@ export const projects = [
     built: ['Back-end Spring Boot développé sous IntelliJ.', 'Application iOS développée sous Xcode.'],
     result: 'Une application full stack fonctionnelle.',
     stack: ['Spring Boot', 'Java', 'iOS', 'Mobile'],
-    visual: 'glyph',
-    glyph: '◫',
   },
   {
     id: 'diabete',
@@ -402,8 +381,6 @@ export const projects = [
     built: ['Préparation et analyse de données cliniques.', 'Entraînement et évaluation d’un modèle de classification.'],
     result: 'Un modèle de prédiction du risque de diabète.',
     stack: ['Python', 'scikit-learn', 'pandas'],
-    visual: 'glyph',
-    glyph: '♡',
   },
   {
     id: 'meteo',
@@ -417,61 +394,21 @@ export const projects = [
     built: ['Une base TimescaleDB (PostgreSQL) qui stocke les mesures : température, humidité, vent, pression.', 'Une API Flask : conditions actuelles, moyennes horaires et journalières, prévisions, supervision.', 'Une prévision de la température par régression sur l’historique récent.', 'Un dashboard React avec graphiques, données brutes et journaux de la collecte.'],
     result: 'Un dashboard temps réel et prédictif, de la base de données à l’interface.',
     stack: ['Python', 'Flask', 'scikit-learn', 'PostgreSQL', 'TimescaleDB', 'Docker', 'React', 'Séries temporelles', 'Dashboard'],
-    visual: 'glyph',
-    glyph: '☁',
     repo: 'https://github.com/Khadijah503/dashboard-meteo-predictif',
   },
 ]
 
-export const pipelineSteps = ['Kafka · Debezium', 'Faust', 'Isolation Forest + LSTM', 'Granger (RCA)', 'Kibana']
-export const journeySteps = ['Commentaire Facebook', 'Agent IA', 'Chatbot · ticket', 'Agent terrain', 'Feedback']
 
-export const timeline = [
-  { year: '2026', events: [
-    { type: 'Prix', title: '1er Prix Valeur Métier', text: 'Hackathon Gestion d’Actifs, Caisse des Dépôts × Mistral AI (Paris, novembre).', project: 'cdc' },
-    { type: 'Formation', title: 'Master 2 Machine Learning', text: 'Entrée à l’Université Paris Cité, après plusieurs admissions (Lyon 1, Sorbonne, Paris-Saclay).' },
-    { type: 'Formation', title: 'Diplôme d’ingénieur, mention Très Bien', text: 'École Polytechnique de Thiès · soutenance du PFE notée 18/20.' },
-    { type: 'Expérience', title: 'Alternance AIOps · Sonatel', text: 'Moteur d’observabilité temps réel (février à août).', project: 'aiops' },
-    { type: 'Projet', title: 'Triple-GAN et séries temporelles', text: 'Projets de Master 2 : MNIST avec 100 labels, prévision de six séries en R.', project: 'triplegan' },
-    { type: 'Projet', title: 'Dog Breed Detection (MLOps)', text: 'Chaîne MLOps complète : DVC, MLflow, FastAPI, Streamlit, CI (avril à juin).', project: 'dogbreed' },
-    { type: 'Projet', title: 'Embeddings, app iOS, suivi métrologique', text: 'TP de Master 2 sur BERT, application iOS + Spring Boot, application interne pour un industriel.', project: 'embeddings' },
-    { type: 'Expérience', title: 'Intervenante chez Complétude', text: 'Cours particuliers à Paris, depuis novembre.' },
-  ] },
-  { year: '2025', events: [
-    { type: 'Prix', title: '1er Prix Hackathon Senelec', text: 'Juillet · parmi 7 équipes finalistes.', project: 'senelec' },
-    { type: 'Expérience', title: 'Incubation Senelec', text: 'Chatbot, agent IA, app mobile et dashboard NLP (de novembre 2025 à août 2026).', project: 'senelec' },
-    { type: 'Expérience', title: 'Alternance Supervision · Sonatel', text: 'Supervision des flux avec la stack ELK (juillet à novembre).', project: 'elk' },
-    { type: 'Projet', title: 'Fagaaru Vital', text: 'Bracelet de télésanté présenté au concours POESAM d’Orange.', project: 'fagaaru' },
-    { type: 'Prix', title: 'Finaliste MIME · Présélection Gov’athon', text: 'Monitoring agricole et solution e-santé.', project: 'mime' },
-  ] },
-  { year: '2024', events: [
-    { type: 'Prix', title: '1er Prix P.A.S. Challenge', text: 'Et prix de la solution IA innovante, pour la détection de fuites de gaz (décembre).', project: 'gaz' },
-    { type: 'Expérience', title: 'Alternance Cybersécurité · Sonatel', text: 'POC DevSecOps Sonatype, formation Qualys pour la DSI (août à décembre).' },
-    { type: 'Engagement', title: 'Déléguée de promotion', text: 'Représentation de 25 étudiants à l’EPT, jusqu’en 2026.' },
-    { type: 'Engagement', title: 'Conseillère bénévole en santé mentale', text: 'Soutien psychosocial et orientation de jeunes ; blog sur la santé mentale.' },
-    { type: 'Engagement', title: 'Conseil municipal des enfants', text: 'Organisation et animation d’ateliers, jusqu’en 2026.' },
-  ] },
-  { year: '2023', events: [
-    { type: 'Engagement', title: 'Présidente, Campus Pédagogique', text: 'Sous-commission de l’EPT : infrastructures et ressources numériques.' },
-    { type: 'Projet', title: 'Prédiction du diabète', text: 'Premier modèle de machine learning sur données cliniques.', project: 'diabete' },
-  ] },
-  { year: '2022', events: [
-    { type: 'Formation', title: 'Entrée à l’École Polytechnique de Thiès', text: 'Cycle ingénieur en Informatique et Télécommunications.' },
-  ] },
-  { year: '2021', events: [
-    { type: 'Formation', title: 'Baccalauréat S2, mention Bien', text: 'Lycée El Hadj Mamadou Lamine Faye, Diofior.' },
-  ] },
-  { year: '2018', events: [
-    { type: 'Engagement', title: 'Présidente du gouvernement scolaire', text: 'Collège · direction d’une équipe de 7 représentants.' },
-  ] },
-  { year: '2017', events: [
-    { type: 'Engagement', title: 'Présidente du Club d’Anglais', text: 'Collège · plus de 60 membres, débats et concours d’éloquence.' },
-  ] },
+export const engagements = [
+  { period: '2024 à 2026', title: 'Déléguée de promotion', org: 'École Polytechnique de Thiès', text: 'Représentation de 25 étudiants auprès de l’administration.' },
+  { period: '2024 à 2026', title: 'Animatrice, Conseil municipal des enfants', org: 'Sénégal', text: 'Organisation et animation d’ateliers.' },
+  { period: 'Depuis 2024', title: 'Conseillère bénévole en santé mentale', org: 'Engagement associatif', text: 'Écoute, soutien psychosocial et orientation de jeunes.' },
+  { period: '2023', title: 'Présidente, sous-commission Campus Pédagogique', org: 'École Polytechnique de Thiès', text: 'Suivi des infrastructures et des ressources numériques de l’école.' },
 ]
 
 export const experiences = [
   {
-    period: 'Fév. 2026 à août 2026', title: 'Alternance Data/IA · AIOps & Streaming Analytics', org: 'Sonatel (Groupe Orange)', place: 'Dakar', note: 'Projet de fin d’études · 18/20', project: 'aiops',
+    period: 'Fév. 2026 à août 2026', title: 'Alternance Data/IA · AIOps & Streaming Analytics', org: 'Sonatel (Groupe Orange)', place: 'Dakar', note: 'Projet de fin d’études', project: 'aiops',
     points: [
       'Conception et mise en production d’un moteur d’observabilité temps réel des flux de médiation télécom, adopté par les équipes.',
       'Module de détection d’anomalies (Isolation Forest, LSTM Autoencoder) et d’analyse de cause racine sur des flux massifs.',
@@ -518,41 +455,27 @@ export const awards = [
 ]
 
 export const skillGroups = [
-  { title: 'Machine Learning & IA', icon: '✦', items: ['Deep learning', 'Détection d’anomalies', 'Séries temporelles', 'NLP', 'LLM', 'Agents IA', 'RAG', 'MCP', 'Computer Vision', 'GAN', 'Apprentissage semi-supervisé', 'AIOps', 'MLOps'] },
-  { title: 'Bibliothèques', icon: '◈', items: ['scikit-learn', 'PyTorch', 'TensorFlow', 'Keras', 'Hugging Face', 'Optuna', 'pandas', 'NumPy', 'Matplotlib'] },
-  { title: 'Data Engineering', icon: '⇄', items: ['Kafka', 'Debezium', 'Faust', 'ETL', 'Apache Spark', 'Elasticsearch', 'Logstash', 'Kibana'] },
-  { title: 'Langages & BDD', icon: '{ }', items: ['Python', 'SQL', 'PL/SQL', 'R', 'Java', 'JavaScript', 'TypeScript', 'C / C++', 'PostgreSQL', 'MongoDB', 'Oracle', 'InfluxDB', 'TimescaleDB'] },
-  { title: 'Développement', icon: '⌘', items: ['Django', 'FastAPI', 'Flask', 'Streamlit', 'Spring Boot', 'Angular', 'React', 'React Native', 'Node.js', 'Supabase', 'Flutter', 'iOS', 'Mobile', 'IoT', 'MQTT', 'HTML', 'CSS'] },
-  { title: 'Cloud, DevOps & BI', icon: '☁', items: ['AWS', 'Docker', 'Git', 'GitLab CI/CD', 'GitHub Actions', 'MLflow', 'DVC', 'Linux', 'Power BI', 'Grafana', 'Dashboard'] },
-  { title: 'Sécurité & méthodes', icon: '⛨', items: ['DevSecOps', 'Sonatype', 'Qualys', 'Cryptographie', 'Agile / Scrum', 'UML / Merise', 'Product management'] },
+  { title: 'Machine Learning & IA', items: ['Deep learning', 'Détection d’anomalies', 'Séries temporelles', 'NLP', 'LLM', 'Agents IA', 'RAG', 'MCP', 'Computer Vision', 'GAN', 'Apprentissage semi-supervisé', 'AIOps', 'MLOps'] },
+  { title: 'Bibliothèques', items: ['scikit-learn', 'PyTorch', 'TensorFlow', 'Keras', 'Hugging Face', 'Optuna', 'pandas', 'NumPy', 'Matplotlib'] },
+  { title: 'Data Engineering', items: ['Kafka', 'Debezium', 'Faust', 'ETL', 'Apache Spark', 'Elasticsearch', 'Logstash', 'Kibana'] },
+  { title: 'Langages & BDD', items: ['Python', 'SQL', 'PL/SQL', 'R', 'Java', 'JavaScript', 'TypeScript', 'C / C++', 'PostgreSQL', 'MongoDB', 'Oracle', 'InfluxDB', 'TimescaleDB'] },
+  { title: 'Développement', items: ['Django', 'FastAPI', 'Flask', 'Streamlit', 'Spring Boot', 'Angular', 'React', 'React Native', 'Node.js', 'Supabase', 'Flutter', 'iOS', 'Mobile', 'IoT', 'MQTT', 'HTML', 'CSS'] },
+  { title: 'Cloud, DevOps & BI', items: ['AWS', 'Docker', 'Git', 'GitLab CI/CD', 'GitHub Actions', 'MLflow', 'DVC', 'Linux', 'Power BI', 'Grafana', 'Dashboard'] },
+  { title: 'Sécurité & méthodes', items: ['DevSecOps', 'Sonatype', 'Qualys', 'Cryptographie', 'Agile / Scrum', 'UML / Merise', 'Product management'] },
 ]
 
 export const about = {
   paragraphs: [
-    'Je suis Khadidiatou Diome, ingénieure sénégalaise diplômée de l’École Polytechnique de Thiès avec la mention Très Bien (17,97/20 de moyenne en M1), aujourd’hui en Master 2 Machine Learning pour la Science des Données à l’Université Paris Cité.',
-    'Chez Sonatel, j’ai construit un moteur AIOps de détection d’anomalies sur les flux télécoms. Chez Senelec, j’ai développé un chatbot, un agent IA et un dashboard d’analyse des retours clients. En hackathon, j’ai remporté trois premiers prix, dont le Prix Valeur Métier de la Caisse des Dépôts avec Mistral AI.',
-  ],
-  traits: [
-    { name: 'Rigoureuse', text: 'Des modèles évalués et des pipelines fiables, jusqu’en production.' },
-    { name: 'Autonome', text: 'Du cadrage à la roadmap, comme product owner chez Senelec.' },
-    { name: 'Esprit d’équipe', text: 'Trois premiers prix gagnés en équipe, un PFE en binôme.' },
-    { name: 'Pédagogue', text: 'Formation Qualys pour la DSI, cours de maths, Complétude.' },
-    { name: 'Médiatrice', text: 'Déléguée de 25 étudiants, conseillère en santé mentale.' },
-    { name: 'À l’aise à l’oral', text: 'Pitchs devant des jurys, club de débat et d’éloquence.' },
-  ],
-  vision: [
-    { label: 'Court terme', text: 'Un stage de fin d’études de 6 mois en 2027 en Data Science, Machine Learning ou Data Analyse, puis un premier poste de Data Scientist ou ML Engineer.' },
-    { label: 'Moyen terme', text: 'Diriger des projets IA, comme Lead AI Engineer ou responsable Data Science, en restant ouverte à la R&D.' },
-    { label: 'Long terme', text: 'Contribuer à l’écosystème tech au Sénégal et en Afrique, former la prochaine génération, et peut-être lancer une startup à impact.' },
+    'Ingénieure en Informatique et Télécommunications diplômée de l’École Polytechnique de Thiès, je poursuis un Master 2 Machine Learning pour la Science des Données à l’Université Paris Cité.',
+    'Expériences en alternance chez Sonatel (moteur AIOps de détection d’anomalies sur les flux télécoms, supervision des flux avec ELK) et en incubation chez Senelec (outils d’IA pour la relation client, du chatbot au dashboard d’analyse des retours clients).',
   ],
   languages: [
-    { name: 'Français', level: 'Courant', pct: 100 },
-    { name: 'Wolof', level: 'Courant', pct: 100 },
-    { name: 'Sérère', level: 'Langue maternelle', pct: 100 },
-    { name: 'Anglais', level: 'Intermédiaire', pct: 60 },
+    { name: 'Français', level: 'Courant' },
+    { name: 'Wolof', level: 'Courant' },
+    { name: 'Sérère', level: 'Langue maternelle' },
+    { name: 'Anglais', level: 'Intermédiaire' },
   ],
   certifications: ['AWS Certified Cloud Practitioner', 'Certified Cyber Forensics Specialist (CCFS)'],
-  interests: ['Football', 'Handball', 'Blog santé mentale'],
 }
 
 // Captures, figures et extraits de code de chaque projet.
